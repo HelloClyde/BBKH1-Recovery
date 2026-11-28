@@ -27,6 +27,10 @@ python scripts/build.py all --official .cache/H1-V141-super-recovery.rar
 
 `--official` 指向从 `official-v1.41` Release 下载的原包。未传该参数时，脚本从本仓库的该 Release 下载原包。脚本验证所有固定依赖，构建、离线测试并生成 `dist/`；**不会安装驱动、启动官方恢复程序或刷写 H1**。更多参数见 [构建说明](docs/BUILD.zh-CN.md)。
 
+## 恢复后使用
+
+H1 恢复完成并正常进入 V1.41 桌面后，可以从[金币工具 Release](https://github.com/HelloClyde/BBKH1-Recovery/releases/tag/pet-coins-v1.0.0)单独下载 \`H1PetCoins.bda\`。通过普通 USB 磁盘模式复制到 H1 的 \`应用/程序/\`，在桌面「其它」打开「宠物金币」。[工具源码与使用说明](extras/pet-coins/README.md)。
+
 ## 截图
 
 兼容层自身没有独立图形界面，沿用官方恢复窗口。本仓库尚未收录可公开的新版本运行截图；本轮设备已恢复正常开机，没有为截图再次进行恢复。实机结果和离线验证分别记录于 [验证说明](docs/VALIDATION.zh-CN.md)，并保留这个截图缺项。
@@ -50,7 +54,7 @@ python scripts/build.py all --official .cache/H1-V141-super-recovery.rar
 | 解包 | UPX **5.0.2**、innoextract **1.9**；工具链 7z SFX 无本机 7-Zip 时使用锁定的 **7zr 26.06** |
 | 构建/离线测试 | Python 3.11+、固定版本 pefile 和 Unicorn |
 
-这是 Windows 电脑端工具，**不依赖 BDA SDK**。Git 只跟踪源码、文档和依赖锁定清单；固件、工具链、生成二进制和用户资料不入库。
+这是 Windows 电脑端工具，**不依赖 BDA SDK**。Git 跟踪源码、文档、构建素材和依赖锁定清单；固件、工具链、生成二进制和用户资料不入库。
 
 ## CI 与 Release
 

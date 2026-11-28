@@ -10,6 +10,10 @@
 
 不需要单独打开 Zadig。驱动操作仅匹配 `601A:4740` 与 `0888:A880`；正常 USB 磁盘模式的设备身份不在此绑定范围内。管理员权限仍由 Windows 控制，脚本不会绕过 UAC。
 
+## 恢复后安装金币工具
+
+H1 正常进入 V1.41 桌面后，从[金币工具 Release](https://github.com/HelloClyde/BBKH1-Recovery/releases/tag/pet-coins-v1.0.0)下载 \`H1PetCoins.bda\`，通过普通 USB 磁盘模式复制到设备的 \`应用/程序/\`，再从桌面「其它」打开「宠物金币」。[工具使用说明](../extras/pet-coins/README.md)。
+
 ## 目录与退出
 
 - 所有程序文件默认留在解压目录内，不安装到 ProgramData。

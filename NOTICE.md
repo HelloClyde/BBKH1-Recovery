@@ -10,4 +10,6 @@
 - 原始恢复包来源：`http://down.eebbk.net/xzzx/y100/1/@ibox H1 V1.41CJXTHF.rar`。锁定 SHA-256：`b1f5f4d886c1c08c7d6f0722581615a7262cfe44b62f1f1e47eef204f5e5e5db`。
 - w64devkit 2.11.0、UPX 5.0.2、7zr 26.06、innoextract 1.9、Python 和构建库是独立构建依赖，各自保留上游许可。工具链不提交到 Git。
 
+- \`extras/pet-coins\` 是恢复后可选装的 H1 V1.41 应用。自有代码采用 GPL-3.0-or-later。H1 BDA SDK 及其关机补丁采用 Apache-2.0，应用界面的 Fusion Pixel 字形子集采用 SIL OFL 1.1。固定 SDK 提交和授权来源见 [金币工具说明](extras/pet-coins/README.md)。
+
 本项目与步步高、Microsoft、Jungo 和其他上游项目无官方隶属关系；相关名称仅用于识别设备、接口和来源。仓库及 Release 不包含设备用户备份、私人存档、RAM/NAND 转储或本机日志。

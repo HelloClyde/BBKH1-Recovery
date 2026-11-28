@@ -1,0 +1,170 @@
+diff --git a/h1_bda/build.py b/h1_bda/build.py
+index 9d3502c..cdc02f0 100644
+--- a/h1_bda/build.py
++++ b/h1_bda/build.py
+@@ -24,6 +24,7 @@ ENTRY_VA = 0x83C00020
+ PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ PUBLIC_INCLUDE = PROJECT_ROOT / "sdk" / "include"
+ RESEARCH_INCLUDE = PROJECT_ROOT / "reverse" / "include"
++POWER_RUNTIME = PROJECT_ROOT / "sdk" / "src" / "h1_power.S"
+
+
+ def _path_privacy_flags(work: Path) -> list[str]:
+@@ -198,7 +199,7 @@ SECTIONS
+ """,
+             encoding="ascii",
+         )
+-        for index, source in enumerate(sources):
++        for index, source in enumerate([*sources, POWER_RUNTIME]):
+             output_object = work / f"{index:03d}-{source.stem}.o"
+             target_args = (
+                 ["-EL", "-msoft-float"] if use_gnu else
+diff --git a/sdk/include/h1_input.h b/sdk/include/h1_input.h
+index 83f59e6..6b25e14 100644
+--- a/sdk/include/h1_input.h
++++ b/sdk/include/h1_input.h
+@@ -1,7 +1,7 @@
+ #ifndef H1_INPUT_H
+ #define H1_INPUT_H
+
+-#include "h1_runtime.h"
++#include "h1_power.h"
+
+ #define H1_GUI_EVENT_FETCH_OFFSET 0x750u
+
+@@ -55,7 +55,7 @@
+ #define H1_KEY_FN      43
+ #define H1_KEY_POWER   44
+
+-static inline int h1_event_fetch(int *code, int *value)
++static inline int h1_event_fetch_raw(int *code, int *value)
+ {
+     typedef int (*function_type)(int *, int *);
+     function_type function = (function_type)h1_runtime_entry(
+@@ -65,6 +65,12 @@ static inline int h1_event_fetch(int *code, int *value)
+     return function(code, value);
+ }
+
++static inline int h1_event_fetch(int *code, int *value)
++{
++    h1_power_poll();
++    return h1_event_fetch_raw(code, value);
++}
++
+ /* Returns 1 for one key transition, 0 when no key transition is available. */
+ static inline int h1_input_poll_key(int *pressed, int *key)
+ {
+diff --git a/sdk/include/h1_power.h b/sdk/include/h1_power.h
+new file mode 100644
+index 0000000..29b1918
+--- /dev/null
++++ b/sdk/include/h1_power.h
+@@ -0,0 +1,38 @@
++#ifndef H1_POWER_H
++#define H1_POWER_H
++
++#include "h1_runtime.h"
++
++/* Return 1 on a shutdown request so the caller can clean up and return to the
++ * firmware. Return 0 when run() finishes normally. Call on the BDA GUI thread. */
++int h1_power_run(void (*run)(void));
++
++/* Optional for custom builds that use only SDK headers. */
++void h1_power_unwind(void) __attribute__((weak));
++
++/* Check at a foreground polling boundary. The V1.41 power IRQ turns off the
++ * display before setting this latch. Reading it leaves other system events alone. */
++static inline void h1_power_poll(void)
++{
++    void *table = h1_runtime_table(H1_RUNTIME_GUI_TABLE_SLOT);
++    if (table != (void *)0x802aa110u) {
++        return;
++    }
++
++    typedef int (*event_fn)(int *, int *);
++    event_fn service = (event_fn)h1_runtime_entry(table, 0x720u);
++    if (service != (event_fn)0x8001f3e8u ||
++        !*(volatile const h1_u32 *)0x80584a30u) {
++        return;
++    }
++
++    if (h1_power_unwind) {
++        h1_power_unwind();
++    }
++
++    /* The native GUI event service handles the latched power request first. */
++    int code, value;
++    service(&code, &value);
++}
++
++#endif
+diff --git a/sdk/src/h1_power.S b/sdk/src/h1_power.S
+new file mode 100644
+index 0000000..84c6d84
+--- /dev/null
++++ b/sdk/src/h1_power.S
+@@ -0,0 +1,64 @@
++    .set noreorder
++
++    /* The BDA loader copies the file payload and can leave following RAM intact. */
++    .section .data.h1_power_context,"aw",@progbits
++    .align 2
++h1_power_context:
++    .word 0
++
++    .section .text.h1_power_run,"ax",@progbits
++    .globl h1_power_run
++    .type h1_power_run,@function
++h1_power_run:
++    addiu $sp,$sp,-64
++    /* O32 reserves 16 bytes for the callee's argument slots. */
++    sw $s0,16($sp)
++    sw $s1,20($sp)
++    sw $s2,24($sp)
++    sw $s3,28($sp)
++    sw $s4,32($sp)
++    sw $s5,36($sp)
++    sw $s6,40($sp)
++    sw $s7,44($sp)
++    sw $fp,48($sp)
++    sw $gp,52($sp)
++    sw $ra,56($sp)
++    lui $t0,%hi(h1_power_context)
++    lw $t1,%lo(h1_power_context)($t0)
++    sw $t1,60($sp)
++    jalr $a0
++    sw $sp,%lo(h1_power_context)($t0)
++    move $v0,$zero
++.Lpower_return:
++    lui $t0,%hi(h1_power_context)
++    lw $t1,60($sp)
++    sw $t1,%lo(h1_power_context)($t0)
++    lw $s0,16($sp)
++    lw $s1,20($sp)
++    lw $s2,24($sp)
++    lw $s3,28($sp)
++    lw $s4,32($sp)
++    lw $s5,36($sp)
++    lw $s6,40($sp)
++    lw $s7,44($sp)
++    lw $fp,48($sp)
++    lw $gp,52($sp)
++    lw $ra,56($sp)
++    jr $ra
++    addiu $sp,$sp,64
++    .size h1_power_run,.-h1_power_run
++
++    .globl h1_power_unwind
++    .hidden h1_power_unwind
++    .type h1_power_unwind,@function
++h1_power_unwind:
++    lui $t0,%hi(h1_power_context)
++    lw $t0,%lo(h1_power_context)($t0)
++    beqz $t0,.Lno_scope
++    addiu $v0,$zero,1
++    b .Lpower_return
++    move $sp,$t0
++.Lno_scope:
++    jr $ra
++    nop
++    .size h1_power_unwind,.-h1_power_unwind
