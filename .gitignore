@@ -20,3 +20,9 @@ installation-result.txt
 *.nand
 *.sav
 *.dmp
+**/h1-compatibility-original.json
+**/h1-compatibility-original.json.*.tmp
+**/.h1-result-*.json
+/extras/usb-storage-compat/dist/
+/extras/usb-storage-compat/ps51.json
+/extras/usb-storage-compat/ps7.json

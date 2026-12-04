@@ -31,6 +31,10 @@ python scripts/build.py all --official .cache/H1-V141-super-recovery.rar
 
 H1 恢复完成并正常进入 V1.41 桌面后，可以从[金币工具 Release](https://github.com/HelloClyde/BBKH1-Recovery/releases/tag/pet-coins-v1.0.0)单独下载 \`H1PetCoins.bda\`。通过普通 USB 磁盘模式复制到 H1 的 \`应用/程序/\`，在桌面「其它」打开「宠物金币」。[工具源码与使用说明](extras/pet-coins/README.md)。
 
+## USB 磁盘连接兼容工具
+
+H1 在普通 USB 磁盘模式下反复连接、断开时，可尝试独立的 [USB 磁盘兼容工具](extras/usb-storage-compat/README.md)。全部解压后双击“开启USB磁盘兼容.cmd”，另有恢复原设置、查看状态两个入口。工具不替换驱动，也不改变 A 盘隐藏策略；设备效果和 UAC 交互尚未用新版本复测，详见说明。成品与验证记录通过 [Releases](https://github.com/HelloClyde/BBKH1-Recovery/releases) 中独立的 `usb-storage-v*` 版本分发。
+
 ## 截图
 
 兼容层自身没有独立图形界面，沿用官方恢复窗口。本仓库尚未收录可公开的新版本运行截图；本轮设备已恢复正常开机，没有为截图再次进行恢复。实机结果和离线验证分别记录于 [验证说明](docs/VALIDATION.zh-CN.md)，并保留这个截图缺项。

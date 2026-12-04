@@ -12,4 +12,6 @@
 
 - \`extras/pet-coins\` 是恢复后可选装的 H1 V1.41 应用。自有代码采用 GPL-3.0-or-later。H1 BDA SDK 及其关机补丁采用 Apache-2.0，应用界面的 Fusion Pixel 字形子集采用 SIL OFL 1.1。固定 SDK 提交和授权来源见 [金币工具说明](extras/pet-coins/README.md)。
 
+- `extras/usb-storage-compat` 是普通 USB 磁盘模式的可选电脑端工具，新实现代码采用 GPL-3.0-or-later。行为分析来源是用户提供的 `BBK-H1-USB兼容脚本.zip`；附件未给出作者/许可证，原始脚本不重新分发。输入指纹、报告归属及验证边界见 [SOURCE.md](extras/usb-storage-compat/SOURCE.md)。
+
 本项目与步步高、Microsoft、Jungo 和其他上游项目无官方隶属关系；相关名称仅用于识别设备、接口和来源。仓库及 Release 不包含设备用户备份、私人存档、RAM/NAND 转储或本机日志。
